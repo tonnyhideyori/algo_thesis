@@ -1,6 +1,6 @@
 import os,sys
-dir_path=os.path.dirname("D:\\maths\\thesis\\algo_thesis\\game")
-sys.path.append(dir_path)
+root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(root)
 from markov_og import Markov
 from game.snake_ladder import Snakes
 
@@ -22,6 +22,6 @@ for i in range(2,3):
     result=markov.fundamental_form(trans)
     print(result)
     avg.append(result)
-"""with open("D:\\maths\\thesis\\algo_thesis\\results\\markov1_100.txt","a") as fp:
+"""with open(os.path.join(root,"results","markov1_100.txt"),"w") as fp:
     for av in avg:
         fp.write(str(av)+ "\n")"""

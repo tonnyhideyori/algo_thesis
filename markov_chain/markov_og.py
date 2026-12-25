@@ -1,6 +1,5 @@
 import os,sys
-dir_path=os.path.dirname("C:\\Users\\edway\\Desktop\\maths\\thesis\\algo_thesis\\game")
-sys.path.append(dir_path)
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from game.harmoni import Harmonic
 
@@ -40,7 +39,7 @@ class Markov(object):
         return '\n'.join(rv)
     #more than 100
     def transition_matrix2(self):
-        self.state=self.state + self.dice - 1
+        self.state=self.board + self.dice
         M = np.zeros((self.state, self.state), dtype=float)
         for i in range(0, self.state):
             for j in range(1, self.state):
@@ -112,7 +111,7 @@ class Markov(object):
         return Y
     #more than 100
     def fundamental_form1(self, M):
-        Q = M[:-6, :-6]
+        Q = M[:self.board, :self.board]  # squares 0..board-1 are transient for any die size
         N = np.linalg.inv(np.identity(len(Q)) - Q)
         length = np.matmul(N, np.ones((len(N), 1)))
         # print(self.bmatrix(length))

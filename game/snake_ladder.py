@@ -1,5 +1,4 @@
 import random
-import more_itertools
 class Snakes(object):
     #original snake and ladder set
     snakes_ladders = [[1, 38], [4, 14], [9, 31], [21, 42], [28, 84], [36, 44], [51, 67], [71, 91], [80, 100], [16, 6], [47, 26], [49, 11], [56, 53], [62, 19],[64, 60], [87, 24], [93, 73], [95, 75], [98, 78]]
@@ -109,8 +108,8 @@ class Snakes(object):
         random.shuffle(ele2)
         random.shuffle(ele3)
         random.shuffle(ele4)
-        la = list(more_itertools.zip_equal(ele1, ele2))
-        sn = list(more_itertools.zip_equal(ele3, ele4))
+        la = list(zip(ele1, ele2))
+        sn = list(zip(ele3, ele4))
         sl = [list(x) for x in la]
         sn = [list(x) for x in sn]
         for ele in sn:

@@ -31,7 +31,6 @@ function simulation(dice) {
         count++;
         if (token > 100) {
             token = token - roll
-            count++;
         }
         for (const snake of snakes) {
             if (snake[0] == token) {
@@ -53,7 +52,6 @@ function simulation1(dice) {
     count++;
     if (token > 16) {
         token = token - roll;
-        count++;
     }
     for (const snake of uu) {
       if (snake[0] == token) {
@@ -86,7 +84,7 @@ function results(countlist) {
 }
 
 for (let j = 2; j <= 100; j++) {
-    fs.appendFileSync("avg-harmjs.txt", String(results(game(j))+"\n")), (err) => {
+    fs.appendFileSync("avg-harmjs-corrected.txt", String(results(game(j))+"\n")), (err) => {
         if (err) throw err;
     }
 }

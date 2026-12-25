@@ -171,7 +171,6 @@ class game(object):
             count+=1
             if token>100:
                 token-=roll
-                count+=1
             for trans in self.sl:
                 if token == trans[0]:
                     token = trans[1]
@@ -190,7 +189,6 @@ class game(object):
             count+=1
             if token > 16:
                 token=token - roll
-                count+=1
             try:
                 for trans in self.sl:
                     if token == trans[0]:
