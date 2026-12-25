@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snakes and ladders, any dice</title>
+<style>
+:root{color-scheme:light dark;
+--page:light-dark(#e4ebf0,#10202c);--card:light-dark(#ffffff,#1a2e3d);--ink:light-dark(#14283a,#e8f0f5);--mute:light-dark(#526879,#9fb4c3);
+--line:light-dark(#c5d2dc,#34495a);--sqa:light-dark(#ffffff,#20374a);--sqb:light-dark(#eaf1f5,#1a2f40);--num:light-dark(#526879,#a9bdcb);
+--go:light-dark(#14283a,#f0b429);--goink:light-dark(#ffffff,#14283a);
+--rail:light-dark(#b87509,#e0a030);--snake:light-dark(#2c8a57,#3aa56b);--snaked:light-dark(#1c5f3b,#206643);
+--p0:light-dark(#1769c2,#5aa6f5);--p1:light-dark(#c8264f,#ff6f91);--p2:light-dark(#7b3fc4,#b98af5);--p3:light-dark(#b05a00,#ffa04d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+header{max-width:1180px;margin:auto;padding:22px 20px 14px}
+h1{margin:0;font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.15;letter-spacing:-.02em}
+header p{margin:4px 0 0;color:var(--mute)}
+main{max-width:1180px;margin:auto;padding:0 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:20px;align-items:start}
+#board{display:block;width:100%;max-height:calc(100vh - 120px);position:sticky;top:16px;background:var(--card);border-radius:14px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:1.02rem;margin:0 0 10px}
+#turn{font-size:1.2rem;font-weight:700;margin:0;overflow-wrap:anywhere}
+#msg{margin:2px 0 12px;color:var(--mute);min-height:2.9em}
+.rollrow{display:flex;gap:12px;align-items:center}
+#dice{display:flex;gap:8px;flex:none}
+.die{width:60px;height:60px;border-radius:13px;border:2px solid var(--ink);display:grid;place-items:center;font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.die svg{width:100%;height:100%;fill:currentColor}
+button{font:inherit;font-weight:650;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--go);color:var(--goink);border-color:var(--go);flex:1;min-height:60px;font-size:1.1rem}
+:focus-visible{outline:3px solid var(--p0);outline-offset:2px}
+#chart{width:100%;height:56px;display:block;margin-top:14px;border-bottom:1.5px solid var(--line)}
+.axis{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;color:var(--mute);margin-top:3px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:.8rem;font-weight:600;color:var(--mute);text-align:right;padding:0 0 4px 8px}th:first-child,td:first-child{text-align:left;padding-left:0}
+td{text-align:right;padding:7px 0 7px 8px;border-top:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--mute);font-size:.8rem}
+td:first-child{overflow-wrap:anywhere}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px}
+.now td:first-child b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.check{display:flex;gap:9px;align-items:center;min-height:36px;cursor:pointer}.check input{width:18px;height:18px;accent-color:var(--p0);margin:0}
+#raceout{margin:10px 0 0}
+.note{font-size:.86rem;color:var(--mute);margin:8px 0 0}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0;min-width:0}
+fieldset legend{float:left;width:100%;font-weight:650;padding:0 0 6px}fieldset legend+*{clear:both}
+.row{display:flex;gap:8px;margin-bottom:8px}.row>*{min-width:0;flex:1}
+input[type=text],select{font:inherit;width:100%;min-height:42px;border:1.5px solid var(--line);border-radius:9px;padding:6px 9px;background:var(--card);color:var(--ink)}
+.slide{display:flex;align-items:center;gap:10px;font-size:.92rem}.slide input{flex:1;min-width:0;accent-color:var(--p0)}.slide output{min-width:5.6em;text-align:right;font-variant-numeric:tabular-nums}
+.bias{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin:6px 0 8px}
+.bias label{min-width:0;display:flex;align-items:center;gap:6px;min-height:34px;font-size:.92rem;font-variant-numeric:tabular-nums}.bias b{min-width:1.3em}.bias input{flex:1 1 0;width:0;min-width:0;accent-color:var(--p0)}.bias output{min-width:2.7em;text-align:right}
+.bh{margin:10px 0 0;font-size:.92rem;font-weight:650}
+.rm{flex:none;padding:6px 10px}
+.wide{width:100%}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#board{max-height:none;position:static}}
+@media(max-width:480px){header,main{padding-left:12px;padding-right:12px}}
+</style>
+</head>
+<body>
+<header><h1>Snakes and ladders, any dice</h1><p>Give each player a different die and see who reaches 100 first.</p></header>
+<main>
+<svg id="board" viewBox="0 0 1000 1080" role="img" aria-label="Snakes and ladders board with 100 squares"></svg>
+<div>
+ <section class="card">
+  <p id="turn"></p><p id="msg" aria-live="polite"></p>
+  <div class="rollrow"><div id="dice"></div><button class="main" id="roll">Roll</button></div>
+  <svg id="chart" preserveAspectRatio="none" role="img" aria-label="Chance of each roll"></svg>
+  <div class="axis"><span id="ax1"></span><span id="axm"></span><span id="ax2"></span></div>
+ </section>
+ <section class="card">
+  <table><thead><tr><th>Player</th><th>Square</th><th>Turns</th><th>Expected left</th></tr></thead><tbody id="players"></tbody></table>
+  <label class="check" style="margin-top:8px"><input type="checkbox" id="heat" checked>Shade where the next roll can land</label>
+  <label class="check"><input type="checkbox" id="fast">Fast moves</label>
+  <button class="wide" id="race">Race these dice 1,000 times</button>
+  <div id="raceout" aria-live="polite"></div>
+ </section>
+ <section class="card">
+  <h2>Set up a new game</h2>
+  <div id="setup"></div>
+  <button id="add" style="margin-bottom:12px">Add player</button>
+  <fieldset><legend>Finish</legend><select id="rule" aria-label="Finish rule"><option value="exact">Land exactly on 100</option><option value="over">Reach 100 or go past it</option></select></fieldset>
+  <fieldset><legend>Board</legend><select id="btype" aria-label="Board"><option value="thesis">Thesis board: 9 ladders, 10 snakes</option><option value="random">Random snakes and ladders</option><option value="empty">No snakes or ladders</option></select>
+   <div id="rnd" hidden style="margin-top:10px"><label class="slide">Ladders<input type="range" id="nl" min="0" max="20" value="8"><output id="nlo"></output></label><label class="slide">Snakes<input type="range" id="ns" min="0" max="20" value="8"><output id="nso"></output></label></div></fieldset>
+  <button class="main wide" id="start">Start new game</button>
+ </section>
+</div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg";
+const THESIS=[[1,38],[4,14],[9,31],[21,42],[28,84],[36,44],[51,67],[71,91],[80,100],[16,6],[47,26],[49,11],[56,53],[62,19],[64,60],[87,24],[93,73],[95,75],[98,78]];
+
+/* ---------- dice: p[k-1] is the chance of moving k squares ---------- */
+const share=w=>{const t=w.reduce((a,b)=>a+b,0);return w.map(x=>t?x/t:1/w.length)};
+const isPair=d=>d.type==="pair"||d.type==="biasedpair";
+function probs(d){
+  if(d.type==="biased")return share(d.w);
+  if(d.type==="biasedpair"){const p=Array(11).fill(0),a=share(d.w),b=share(d.w2);a.forEach((x,i)=>b.forEach((y,j)=>p[i+j]+=x*y));return p}
+  if(d.type==="pair"){const p=Array(11).fill(0);for(let a=1;a<=6;a++)for(let b=0;b<=5;b++)p[a+b-1]+=1/36;return p}
+  const n=d.type==="classic"?6:d.sides;
+  if(d.type==="harmonic"){const w=Array.from({length:n},(_,i)=>1/(i+1)),s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s)}
+  return Array(n).fill(1/n)}
+function sample(p){let r=Math.random(),last=1;for(let i=0;i<p.length;i++){if(p[i]>0)last=i+1;r-=p[i];if(r<0)return i+1}return last}
+function throwDie(d,p){
+  if(d.type==="pair"){const a=1+Math.floor(Math.random()*6),b=Math.floor(Math.random()*6);return{k:a+b,faces:[a,b]}}
+  if(d.type==="biasedpair"){const a=sample(share(d.w)),b=sample(share(d.w2))-1;return{k:a+b,faces:[a,b]}}
+  const k=sample(p);return{k,faces:[k]}}
+const dieName=d=>({classic:"6-sided die",uniform:`Uniform, ${d.sides} sides`,harmonic:`Harmonic, ${d.sides} sides`,pair:"Pair: 1–6 plus 0–5",biased:`Biased, ${d.sides} sides`,biasedpair:"Biased pair: 1–6 plus 0–5"})[d.type];
+
+/* ---------- Markov chain: exact expected turns from every square ---------- */
+function land(i,k,map,over){let t=i+k;if(t>100)t=over?100:i;return map.has(t)?map.get(t):t}
+function expected(p,lines,over){
+  const map=new Map(lines),N=100,P=Array.from({length:N},()=>new Float64Array(101));
+  for(let i=0;i<N;i++)p.forEach((q,j)=>{P[i][land(i,j+1,map,over)]+=q});
+  const can=Array(101).fill(false);can[100]=true;
+  for(let ch=true;ch;){ch=false;for(let i=0;i<N;i++)if(!can[i]&&P[i].some((q,j)=>q>0&&can[j])){can[i]=true;ch=true}}
+  const bad=can.map(x=>!x);
+  for(let ch=true;ch;){ch=false;for(let i=0;i<N;i++)if(!bad[i]&&P[i].some((q,j)=>q>0&&bad[j])){bad[i]=true;ch=true}}
+  const S=[];for(let i=0;i<N;i++)if(!bad[i])S.push(i);
+  const n=S.length,A=S.map((i,r)=>{const a=new Float64Array(n+1);S.forEach((j,c)=>a[c]=(r===c?1:0)-P[i][j]);a[n]=1;return a});
+  for(let c=0;c<n;c++){let m=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;[A[c],A[m]]=[A[m],A[c]];
+    for(let r=c+1;r<n;r++){const f=A[r][c]/A[c][c];if(f)for(let k=c;k<=n;k++)A[r][k]-=f*A[c][k]}}
+  const x=new Float64Array(n);for(let r=n-1;r>=0;r--){let s=A[r][n];for(let k=r+1;k<n;k++)s-=A[r][k]*x[k];x[r]=s/A[r][r]}
+  const E=Array(101).fill(Infinity);E[100]=0;S.forEach((i,r)=>E[i]=x[r]);return E}
+const fmt=x=>!isFinite(x)?"never":x>=1000?Math.round(x).toLocaleString("en"):x.toFixed(1);
+
+/* ---------- boards ---------- */
+function randomBoard(nl,ns){
+  const used=new Set(),out=[];let l=0,s=0;
+  while(l<nl||s<ns){const a=1+Math.floor(Math.random()*100),b=1+Math.floor(Math.random()*100);
+    if(a===b||used.has(a)||used.has(b))continue;
+    if(b>a&&l<nl)l++;else if(b<a&&s<ns&&a!==100)s++;else continue;
+    out.push([a,b]);used.add(a);used.add(b)}
+  return out}
+function xy(n){if(n===0)return[50,1042];const r=Math.floor((n-1)/10),c=(n-1)%10;return[(r%2?9-c:c)*100+50,(9-r)*100+50]}
+function el(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(parent)parent.appendChild(e);return e}
+function snakePts(a,b){const[x1,y1]=xy(a),[x2,y2]=xy(b),L=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/L,ny=(x2-x1)/L,w=Math.max(1,Math.round(L/170)),amp=Math.min(26,L/7),pts=[];
+  for(let i=0;i<=60;i++){const t=i/60,o=Math.sin(t*Math.PI*2*w)*amp*Math.sin(Math.PI*Math.min(1,t*1.15+.02));pts.push([x1+(x2-x1)*t+nx*o,y1+(y2-y1)*t+ny*o])}return pts}
+let heatRects=[],tokens=[];
+function drawBoard(lines){
+  const b=$("board");b.textContent="";heatRects=[];
+  for(let n=1;n<=100;n++){const[x,y]=xy(n),r=Math.floor((n-1)/10),c=(n-1)%10;
+    el("rect",{x:x-50,y:y-50,width:100,height:100,style:`fill:var(${n%2?"--sqb":"--sqa"})`},b);
+    heatRects[n]=el("rect",{x:x-50,y:y-50,width:100,height:100,opacity:0},b)}
+  el("text",{x:100,y:1050,"font-size":26,style:"fill:var(--mute)"},b).textContent="Start";
+  for(const[a,z]of lines)if(z>a){const[x1,y1]=xy(a),[x2,y2]=xy(z),L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,g=el("g",{style:"stroke:var(--rail)","stroke-linecap":"round",opacity:.88},b);
+    for(const s of[-14,14])el("line",{x1:x1-uy*s,y1:y1+ux*s,x2:x2-uy*s,y2:y2+ux*s,"stroke-width":7},g);
+    const m=Math.max(2,Math.round(L/34));for(let i=1;i<m;i++){const t=i/m,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;el("line",{x1:x+uy*14,y1:y-ux*14,x2:x-uy*14,y2:y+ux*14,"stroke-width":5},g)}}
+  for(const[a,z]of lines)if(z<a){const p=snakePts(a,z),l=[],r=[];
+    p.forEach((q,i)=>{const u=p[Math.max(0,i-1)],v=p[Math.min(60,i+1)],d=Math.hypot(v[0]-u[0],v[1]-u[1])||1,w=11*(1-Math.pow(i/60,2.2))+1.5,nx=-(v[1]-u[1])/d*w,ny=(v[0]-u[0])/d*w;l.push([q[0]+nx,q[1]+ny]);r.unshift([q[0]-nx,q[1]-ny])});
+    const g=el("g",{opacity:.92},b),ang=Math.atan2(p[0][1]-p[3][1],p[0][0]-p[3][0])*180/Math.PI;
+    el("path",{d:"M"+l.concat(r).map(q=>q.map(v=>v.toFixed(1)).join(" ")).join("L")+"Z",style:"fill:var(--snake);stroke:var(--snaked)","stroke-width":2.5,"stroke-linejoin":"round"},g);
+    el("path",{d:"M"+p.slice(4,50).map(q=>q.map(v=>v.toFixed(1)).join(" ")).join("L"),fill:"none",style:"stroke:var(--snaked)","stroke-width":5,"stroke-dasharray":"3 13","stroke-linecap":"round"},g);
+    const h=el("g",{transform:`translate(${p[0][0]} ${p[0][1]}) rotate(${ang})`},g);
+    el("path",{d:"M18 0H32M32 0l8-5M32 0l8 5",fill:"none",style:"stroke:var(--p1)","stroke-width":3,"stroke-linecap":"round"},h);
+    el("ellipse",{cx:4,cy:0,rx:20,ry:15,style:"fill:var(--snake);stroke:var(--snaked)","stroke-width":2.5},h);
+    for(const s of[-7,7]){el("circle",{cx:9,cy:s,r:4.6,fill:"#fff"},h);el("circle",{cx:10.5,cy:s,r:2.3,fill:"#111"},h)}}
+  for(let n=1;n<=100;n++){const[x,y]=xy(n);el("text",{x:x-43,y:y-26,"font-size":22,"font-weight":n===100?700:500,style:"fill:var(--num);stroke:var(--sqa);stroke-width:4;paint-order:stroke;stroke-linejoin:round"},b).textContent=n}
+  tokens=G.players.map((pl,i)=>{const g=el("g",{},b);
+    el("path",{d:"M-17 24Q-17 6 -7 -2A13 13 0 1 1 7 -2Q17 6 17 24Z",style:`fill:var(--p${i})`,stroke:"#fff","stroke-width":3.5,"stroke-linejoin":"round"},g);
+    el("text",{y:18,"font-size":17,"font-weight":700,"text-anchor":"middle",style:"fill:var(--card)"},g).textContent=i+1;return g})}
+const OFF=[[-20,-6],[20,-6],[-20,20],[20,20]];
+function put(i,x,y){const[a,b]=G.players.length>1?OFF[i]:[0,6];tokens[i].setAttribute("transform",`translate(${x+a} ${y+b*(y>1000?0:1)})`)}
+
+/* ---------- game ---------- */
+let G=null,run=0;
+const still=matchMedia("(prefers-reduced-motion: reduce)");
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function newGame(cfg,lines){
+  run++;G={cfg,lines,map:new Map(lines),over:cfg.rule==="over",cur:0,busy:false,won:null,
+    players:cfg.players.map(c=>{const p=probs(c.die);return{...c,p,E:expected(p,lines,cfg.rule==="over"),at:0,turns:0,last:null}})};
+  drawBoard(lines);G.players.forEach((_,i)=>put(i,...xy(0)));$("raceout").textContent="";
+  $("msg").textContent=G.players.some(p=>!isFinite(p.E[0]))?"Some dice can get stuck on this board. Check “Expected left”.":"Everyone starts below square 1.";
+  render();auto()}
+function pips(v){const o={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8],0:[]}[v];
+  return`<svg viewBox="0 0 60 60" aria-label="${v}">${o.map(i=>`<circle cx="${14+(i%3)*16}" cy="${14+Math.floor(i/3)*16}" r="5"/>`).join("")}</svg>`}
+function showDice(pl,faces){
+  const n=isPair(pl.die)?2:1,pipped=n===2||pl.die.sides<=6;
+  $("dice").innerHTML=Array.from({length:n},(_,i)=>`<div class="die">${faces?(pipped?pips(faces[i]):faces[i]):`<span style="color:var(--mute)">?</span>`}</div>`).join("")}
+function chart(pl,hit){
+  const n=pl.p.length,m=Math.max(...pl.p),c=$("chart"),flat=m-Math.min(...pl.p)<1e-9;c.setAttribute("viewBox",`0 0 ${n} 100`);c.textContent="";
+  pl.p.forEach((q,i)=>el("rect",{x:i+.1,width:.8,y:100-q/m*92,height:q/m*92,style:`fill:${hit===i+1?`var(--p${G.players.indexOf(pl)})`:"var(--line)"}`},c));
+  $("ax1").textContent=1;$("ax2").textContent=n;
+  $("axm").textContent=flat?`each roll ${(m*100).toFixed(1)}%`:`most likely ${pl.p.indexOf(m)+1} (${(m*100).toFixed(1)}%)`}
+function render(){
+  const pl=G.players[G.cur];
+  $("turn").textContent=G.won!==null?`${G.players[G.won].name} wins in ${G.players[G.won].turns} turns`:`${pl.name} to roll`;
+  $("turn").style.color=`var(--p${G.won??G.cur})`;
+  $("roll").textContent=G.won!==null?"Play again":"Roll";$("roll").disabled=G.won===null&&(G.busy||pl.bot);
+  if(!G.busy&&G.won===null){showDice(pl,null);chart(pl)}
+  const tb=$("players");tb.textContent="";
+  G.players.forEach((p,i)=>{const tr=tb.insertRow();if(i===G.cur&&G.won===null)tr.className="now";
+    const a=tr.insertCell(),d=document.createElement("span"),b=document.createElement("b"),s=document.createElement("small");
+    d.className="dot";d.style.background=`var(--p${i})`;b.textContent=p.name;s.textContent=dieName(p.die);a.append(d,b,s);
+    tr.insertCell().textContent=p.at||"Start";tr.insertCell().textContent=p.turns;tr.insertCell().textContent=fmt(p.E[p.at])});
+  heat()}
+function heat(){
+  const h=Array(101).fill(0),pl=G.players[G.cur];
+  if($("heat").checked&&!G.busy&&G.won===null)pl.p.forEach((q,j)=>{const t=pl.at+j+1;if(t<=100)h[t]+=q;else if(G.over)h[100]+=q});
+  for(let n=1;n<=100;n++){heatRects[n].style.fill=`var(--p${G.cur})`;heatRects[n].setAttribute("opacity",h[n]?Math.min(.75,Math.sqrt(h[n])*.95).toFixed(3):0)}}
+async function glide(i,pts,ms,id){
+  if(still.matches||ms<30){put(i,...pts[pts.length-1]);return}
+  const t0=performance.now(),n=pts.length-1;
+  await new Promise(res=>{const f=t=>{if(id!==run)return res();const u=Math.max(0,Math.min(1,(t-t0)/ms)),s=u*n,k=Math.min(n-1,Math.floor(s)),r=s-k;
+    put(i,pts[k][0]+(pts[k+1][0]-pts[k][0])*r,pts[k][1]+(pts[k+1][1]-pts[k][1])*r);u<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+async function turn(){
+  if(G.busy||G.won!==null)return;
+  const id=run,i=G.cur,pl=G.players[i],q=$("fast").checked?.22:1,refocus=document.activeElement===$("roll");
+  G.busy=true;render();
+  const{k,faces}=throwDie(pl.die,pl.p);pl.turns++;
+  if(!still.matches)for(let s=0;s<6*q;s++){showDice(pl,throwDie(pl.die,pl.p).faces);await wait(60);if(id!==run)return}
+  showDice(pl,faces);chart(pl,k);
+  const from=pl.at,raw=from+k;let text=`${pl.name} rolled ${k}`;
+  if(raw>100&&!G.over)text+=` and stays on ${from}. Needs ${100-from} or less.`;
+  else{const t=Math.min(100,raw),path=[];for(let n=from;n<=t;n++)path.push(xy(n));
+    await glide(i,path,Math.min(900,k*110)*q,id);if(id!==run)return;
+    pl.at=t;
+    if(G.map.has(t)){const z=G.map.get(t);text+=z>t?`, climbed the ladder from ${t} to ${z}.`:`, slid down the snake from ${t} to ${z}.`;
+      await wait(140*q);await glide(i,z>t?[xy(t),xy(z)]:snakePts(t,z),650*q,id);if(id!==run)return;pl.at=z}
+    else text+=` and moved to ${t}.`;
+    put(i,...xy(pl.at))}
+  $("msg").textContent=text;
+  if(pl.at===100)G.won=i;else await wait(420*q);
+  if(id!==run)return;
+  G.busy=false;if(G.won===null)G.cur=(i+1)%G.players.length;
+  render();if(refocus&&!$("roll").disabled)$("roll").focus();auto()}
+async function auto(){const id=run;if(G.won!==null||!G.players[G.cur].bot)return;await wait($("fast").checked?60:500);if(id===run)turn()}
+$("roll").onclick=()=>G.won!==null?newGame(G.cfg,G.lines):turn();
+$("heat").onchange=heat;
+
+/* ---------- 1,000 races ---------- */
+$("race").onclick=()=>{
+  const out=$("raceout"),P=G.players;out.textContent="";
+  const say=t=>{const p=document.createElement("p");p.className="note";p.textContent=t;out.append(p)};
+  if(P.some(p=>!(p.E[0]<20000)))return say("At least one of these dice takes too long, or never finishes, on this board.");
+  const wins=P.map(()=>0),sum=P.map(()=>0),R=1000;
+  for(let r=0;r<R;r++){let best=Infinity,w=0;P.forEach((p,i)=>{let at=0,n=0;while(at!==100){at=land(at,sample(p.p),G.map,G.over);n++}sum[i]+=n;if(n<best){best=n;w=i}});wins[w]++}
+  const t=document.createElement("table");t.innerHTML="<thead><tr><th>Result</th><th>Wins</th><th>Average turns</th><th>Exact</th></tr></thead>";const b=t.createTBody();
+  P.forEach((p,i)=>{const tr=b.insertRow(),c=tr.insertCell(),d=document.createElement("span");d.className="dot";d.style.background=`var(--p${i})`;c.append(d,p.name);
+    tr.insertCell().textContent=(wins[i]/R*100).toFixed(1)+"%";tr.insertCell().textContent=(sum[i]/R).toFixed(1);tr.insertCell().textContent=fmt(p.E[0])});
+  out.append(t);if(P.length>1)say("Players roll in turn, so equal turn counts go to whoever rolls first.")};
+
+/* ---------- setup form ---------- */
+let draft=[{name:"You",bot:false,die:{type:"classic",sides:6}},{name:"Computer",bot:true,die:{type:"harmonic",sides:69}}];
+function field(tag,label,at={}){const e=document.createElement(tag);e.setAttribute("aria-label",label);Object.assign(e,at);return e}
+function options(s,list,v){for(const[k,t]of list)s.add(new Option(t,k));s.value=v;return s}
+function drawSetup(){
+  const box=$("setup");box.textContent="";
+  draft.forEach((c,i)=>{const f=document.createElement("fieldset"),l=document.createElement("legend"),r1=document.createElement("div"),r2=document.createElement("div");
+    const dot=document.createElement("span");dot.className="dot";dot.style.background=`var(--p${i})`;l.append(dot,`Player ${i+1}`);r1.className="row";r2.className="slide";
+    const nm=field("input",`Name of player ${i+1}`,{type:"text",value:c.name,maxLength:18});nm.oninput=()=>c.name=nm.value;
+    const who=options(field("select",`Who plays as player ${i+1}`),[["h","Person"],["b","Computer"]],c.bot?"b":"h");who.onchange=()=>c.bot=who.value==="b";
+    r1.append(nm,who);
+    if(draft.length>1){const x=field("button",`Remove player ${i+1}`,{textContent:"✕",className:"rm",type:"button"});x.onclick=()=>{draft.splice(i,1);drawSetup()};r1.append(x)}
+    const die=options(field("select",`Die of player ${i+1}`),[["classic","Normal 6-sided die"],["uniform","Uniform die, choose sides"],["harmonic","Harmonic die, choose sides"],["pair","Pair of dice: 1–6 plus 0–5"],["biased","Biased die, set each side"],["biasedpair","Biased pair, set each side"]],c.die.type);
+    const sl=field("input",`Sides of player ${i+1}'s die`,{type:"range",min:2,max:100,value:c.die.sides}),o=document.createElement("output"),info=document.createElement("p");info.className="note";const bias=document.createElement("div");
+    const upd=()=>{r2.hidden=c.die.type==="classic"||isPair(c.die);r2.style.display=r2.hidden?"none":"";o.textContent=c.die.sides+" sides";
+      const bt=$("btype").value;info.textContent=bt==="random"?"Expected turns depend on the random board.":`Expected game: ${fmt(expected(probs(c.die),bt==="thesis"?THESIS:[],$("rule").value==="over")[0])} turns`};
+    const group=(title,w,first)=>{const h=document.createElement("p");h.className="bh";h.textContent=title;const g=document.createElement("div");g.className="bias";const outs=[];
+      const show=()=>share(w).forEach((q,j)=>outs[j].textContent=(q*100).toFixed(0)+"%");
+      w.forEach((v,j)=>{const l=document.createElement("label"),n=document.createElement("b"),s=field("input",`Weight of ${j+first}, player ${i+1}${title?", "+title:""}`,{type:"range",min:0,max:10,value:v}),q=document.createElement("output");
+        n.textContent=j+first;outs.push(q);s.oninput=()=>{w[j]=+s.value;show();upd()};l.append(n,s,q);g.append(l)});
+      show();if(title)bias.append(h);bias.append(g)};
+    const drawBias=()=>{bias.textContent="";const d=c.die;if(d.type!=="biased"&&d.type!=="biasedpair")return;
+      group(d.type==="biasedpair"?"First die":"",d.w,1);if(d.type==="biasedpair")group("Second die",d.w2,0);
+      const fair=field("button",`Make player ${i+1}'s dice fair`,{type:"button",textContent:"Make it fair"});fair.onclick=()=>{d.w.fill(1);if(d.w2)d.w2.fill(1);drawBias();upd()};bias.append(fair)};
+    const range=()=>{sl.max=c.die.type==="biased"?12:100;sl.value=c.die.sides};
+    die.onchange=()=>{const t=die.value;c.die={type:t,sides:{classic:6,uniform:15,harmonic:69,pair:6,biased:6,biasedpair:6}[t]};
+      if(t==="biased"||t==="biasedpair")c.die.w=[1,1,1,1,1,5];if(t==="biasedpair")c.die.w2=[1,1,1,1,1,5];range();drawBias();upd()};
+    sl.oninput=()=>{c.die.sides=+sl.value;if(c.die.type==="biased"){const w=c.die.w;w.length=Math.min(w.length,c.die.sides);while(w.length<c.die.sides)w.push(1);drawBias()}upd()};
+    r2.append(sl,o);range();drawBias();f.append(l,r1,die,r2,bias,info);r2.style.marginTop="8px";box.append(f);upd()});
+  $("add").hidden=draft.length>=4}
+$("add").onclick=()=>{draft.push({name:`Player ${draft.length+1}`,bot:false,die:{type:"uniform",sides:15}});drawSetup()};
+$("rule").onchange=drawSetup;
+$("btype").onchange=()=>{$("rnd").hidden=$("btype").value!=="random";drawSetup()};
+for(const id of["nl","ns"]){const f=()=>$(id+"o").textContent=$(id).value;$(id).oninput=f;f()}
+function start(){
+  const cfg={rule:$("rule").value,players:draft.map((c,i)=>({name:c.name.trim()||`Player ${i+1}`,bot:c.bot,die:structuredClone(c.die)}))},t=$("btype").value;
+  let lines=t==="thesis"?THESIS:[];
+  if(t==="random")for(let k=0;k<60;k++){lines=randomBoard(+$("nl").value,+$("ns").value);if(cfg.players.every(p=>isFinite(expected(probs(p.die),lines,cfg.rule==="over")[0])))break}
+  newGame(cfg,lines)}
+$("start").onclick=()=>{start();scrollTo({top:0,behavior:still.matches?"auto":"smooth"})};
+drawSetup();start();
+</script>
+</body>
+</html>
