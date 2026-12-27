@@ -8,6 +8,7 @@ authors:
   - family-names: Ismail
     given-names: Edwin Beatus
 license: CC-BY-4.0
+doi: 10.5281/zenodo.25696159
 repository-code: "https://github.com/tonnyhideyori/algo_thesis"
 abstract: >-
   Snakes and ladders is modelled as an absorbing Markov chain. The expected
@@ -29,6 +30,7 @@ preferred-citation:
       given-names: Edwin Beatus
   year: 2026
   month: 12
+  doi: 10.5281/zenodo.25696159
   url: "https://github.com/tonnyhideyori/algo_thesis/tree/main/revised-thesis"
   notes: "Revised edition of a master's thesis submitted to the University of Passau in 2021"
 references:

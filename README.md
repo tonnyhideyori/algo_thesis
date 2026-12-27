@@ -1,5 +1,7 @@
 # How long is a game of snakes and ladders?
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25696159.svg)](https://doi.org/10.5281/zenodo.25696159)
+
 Code and text of Edwin Ismail's master's thesis (University of Passau, 2021).
 
 **New: revised and extended edition, December 2026.** Read it as
@@ -18,7 +20,7 @@ Please cite the revised edition:
 
 > Ismail, E. B. (2026). *How long is a game of snakes and ladders? Revised and
 > extended edition.* Revised edition of a master's thesis, University of Passau,
-> 2021. https://github.com/tonnyhideyori/algo_thesis
+> 2021. Zenodo. https://doi.org/10.5281/zenodo.25696159
 
 The thesis as submitted:
 
