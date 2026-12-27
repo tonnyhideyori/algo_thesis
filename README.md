@@ -2,7 +2,14 @@
 
 Code and text of Edwin Ismail's master's thesis (University of Passau, 2021).
 
-**Read [ERRATUM.md](ERRATUM.md) together with the thesis PDF.** It corrects a
+**New: revised and extended edition, December 2026.** Read it as
+[PDF](revised-thesis/how-long-is-a-game-of-snakes-and-ladders.pdf) or
+[Markdown](revised-thesis/how-long-is-a-game-of-snakes-and-ladders.md). It
+corrects the errors in the submitted thesis, explains the method in more detail
+and adds the median, mode, variance and standard deviation.
+
+The [thesis as submitted in 2021](how_long_is_snakes_and_ladders_game.pdf) is
+unchanged. Read it together with [ERRATUM.md](ERRATUM.md), which corrects a
 simulation bug, an undisclosed data filter and the conclusion.
 
 ## Reproduce the corrected numbers
@@ -19,6 +26,7 @@ from the git history (commit 340682e).
 | Path | Purpose |
 |---|---|
 | `how_long_is_snakes_and_ladders_game.pdf` | Thesis as submitted, unchanged |
+| `revised-thesis/` | Revised edition (PDF and Markdown) with its figures and scripts |
 | `reproduce.py` | Recomputes the corrected results |
 | `game/` | Simulation and random board generation |
 | `markov_chain/` | Markov chain models |
