@@ -12,6 +12,21 @@ The [thesis as submitted in 2021](how_long_is_snakes_and_ladders_game.pdf) is
 unchanged. Read it together with [ERRATUM.md](ERRATUM.md), which corrects a
 simulation bug, an undisclosed data filter and the conclusion.
 
+## How to cite
+
+Please cite the revised edition:
+
+> Ismail, E. B. (2026). *How long is a game of snakes and ladders? Revised and
+> extended edition.* Revised edition of a master's thesis, University of Passau,
+> 2021. https://github.com/tonnyhideyori/algo_thesis
+
+The thesis as submitted:
+
+> Ismail, E. B. (2021). *How long is a game of snakes and ladders?* Master's
+> thesis, University of Passau. https://github.com/tonnyhideyori/algo_thesis
+
+The same information is in [CITATION.cff](CITATION.cff).
+
 ## Reproduce the corrected numbers
 
     pip install -r requirements.txt
