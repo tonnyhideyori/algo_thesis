@@ -19,6 +19,10 @@ random number generator is not the cause. When a roll went past square 100, the
 simulation added two turns instead of one. The JavaScript version had the same
 error, so the two simulations agreed with each other.
 
+The examiner had already pointed out, when the thesis was assessed, that the
+random number generator was not at fault and that the cause had to be an error in
+the program. The error has now been located and corrected.
+
 With the error removed, simulation and Markov chain agree (original board,
 100,000 games per row):
 
