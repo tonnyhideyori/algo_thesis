@@ -58,3 +58,10 @@ from the git history (commit 340682e).
   `avg-harmjs-corrected.txt`.
 - The original random boards were generated without a seed. The generator
   scripts now use a fixed seed, so they will not recreate those exact boards.
+
+## Licence
+
+- **Thesis texts, tables and figures:** [CC BY 4.0](LICENSE-THESIS.md)
+- **Code:** [MIT](LICENSE)
+
+Third-party images in the 2021 thesis are not covered.
